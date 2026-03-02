@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Field Survey Admin — Project Configuration</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0F1117;
+  --surface: #181B24;
+  --surface2: #1F2330;
+  --surface3: #262B3A;
+  --border: #2E3347;
+  --border2: #3A4059;
+  --text: #E8EAF0;
+  --text2: #9BA3BC;
+  --text3: #5C6480;
+  --accent: #4F8EF7;
+  --accent2: #3A6FD4;
+  --green: #3DD68C;
+  --green2: #2AAD70;
+  --amber: #F5A623;
+  --red: #F05252;
+  --purple: #9B72F5;
+  --teal: #2DD4BF;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; display:flex; }
+
+/* SIDEBAR */
+.sidebar { width:210px; background:var(--surface); border-right:1px solid var(--border); display:flex; flex-direction:column; flex-shrink:0; height:100vh; position:sticky; top:0; overflow-y:auto; }
+.sidebar-logo { padding:22px 18px 18px; border-bottom:1px solid var(--border); }
+.sidebar-logo-title { font-family:'Syne',sans-serif; font-size:16px; font-weight:800; }
+.sidebar-logo-sub { font-family:'DM Mono',monospace; font-size:9px; color:var(--text3); letter-spacing:0.12em; text-transform:uppercase; margin-top:2px; }
+.sidebar-sec-label { font-family:'DM Mono',monospace; font-size:9px; color:var(--text3); letter-spacing:0.14em; text-transform:uppercase; padding:18px 18px 6px; }
+.sidebar-item { display:flex; align-items:center; gap:9px; padding:9px 18px; cursor:pointer; font-size:13px; color:var(--text2); border-left:2px solid transparent; transition:all 0.15s; }
+.sidebar-item:hover { background:var(--surface2); color:var(--text); }
+.sidebar-item.active { background:var(--surface2); color:var(--accent); border-left-color:var(--accent); font-weight:500; }
+.proj-list { flex:1; overflow-y:auto; }
+.proj-item { padding:8px 18px; cursor:pointer; display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text2); transition:all 0.15s; }
+.proj-item:hover { background:var(--surface2); color:var(--text); }
+.proj-item.active { color:var(--accent); font-weight:500; }
+.proj-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+.sidebar-bottom { padding:14px 18px; border-top:1px solid var(--border); }
+.sidebar-user { display:flex; align-items:center; gap:10px; }
+.avatar { width:28px; height:28px; border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--purple)); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:white; flex-shrink:0; }
+.user-name { font-size:12px; font-weight:500; }
+.user-role { font-family:'DM Mono',monospace; font-size:9px; color:var(--text3); }
+
+/* MAIN */
+.main { flex:1; overflow-y:auto; min-width:0; }
+.topbar { background:var(--surface); border-bottom:1px solid var(--border); padding:0 28px; height:54px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:50; }
+.topbar-left { display:flex; align-items:center; gap:12px; }
+.proj-select { background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:6px 28px 6px 12px; font-family:'DM Mono',monospace; font-size:12px; color:var(--text); cursor:pointer; outline:none; appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath fill='%235C6480' d='M0 0l5 6 5-6z'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 10px center; background-color:var(--surface2); transition:border-color 0.2s; }
+.proj-select:focus { border-color:var(--accent); }
+.topbar-div { width:1px; height:20px; background:var(--border); }
+.breadcrumb { font-family:'DM Mono',monospace; font-size:11px; color:var(--text3); }
+.breadcrumb span { color:var(--text2); }
+.topbar-right { display:flex; align-items:center; gap:8px; }
+.badge { display:flex; align-items:center; gap:5px; padding:4px 10px; border-radius:20px; font-family:'DM Mono',monospace; font-size:10px; }
+.badge.draft { background:rgba(245,166,35,0.12); color:var(--amber); border:1px solid rgba(245,166,35,0.25); }
+.badge.live { background:rgba(61,214,140,0.12); color:var(--green); border:1px solid rgba(61,214,140,0.25); }
+.bdot { width:5px; height:5px; border-radius:50%; background:currentColor; }
+.btn { padding:7px 14px; border-radius:7px; font-family:'DM Sans',sans-serif; font-size:12px; font-weight:500; cursor:pointer; transition:all 0.15s; border:none; }
+.btn-ghost { background:transparent; color:var(--text2); border:1px solid var(--border); }
+.btn-ghost:hover { background:var(--surface2); color:var(--text); }
+.btn-blue { background:var(--accent); color:white; }
+.btn-blue:hover { background:var(--accent2); }
+
+/* CONTENT */
+.content { padding:28px; max-width:1080px; }
+.page-title { font-family:'Syne',sans-serif; font-size:22px; font-weight:700; margin-bottom:3px; }
+.page-sub { font-size:13px; color:var(--text2); margin-bottom:24px; }
+
+/* TABS */
+.tabs { display:flex; gap:2px; background:var(--surface2); border-radius:10px; padding:3px; margin-bottom:24px; width:fit-content; flex-wrap:wrap; }
+.tab { padding:7px 16px; border-radius:8px; font-size:13px; font-weight:500; cursor:pointer; color:var(--text2); transition:all 0.15s; white-space:nowrap; }
+.tab:hover:not(.active) { color:var(--text); }
+.tab.active { background:var(--surface3); color:var(--text); box-shadow:0 1px 4px rgba(0,0,0,0.3); }
+
+/* PANELS */
+.panel { display:none; }
+.panel.active { display:block; }
+
+/* CARD */
+.card { background:var(--surface); border:1px solid var(--border); border-radius:12px; margin-bottom:18px; overflow:hidden; }
+.card-head { padding:14px 18px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+.card-title { font-family:'Syne',sans-serif; font-size:14px; font-weight:700; display:flex; align-items:center; gap:8px; }
+.card-icon { width:26px; height:26px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:13px; }
+.ic-blue { background:rgba(79,142,247,0.15); }
+.ic-green { background:rgba(61,214,140,0.15); }
+.ic-amber { background:rgba(245,166,35,0.15); }
+.ic-purple { background:rgba(155,114,245,0.15); }
+.card-body { padding:18px; }
+
+/* META GRID */
+.meta-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }
+.meta-field { display:flex; flex-direction:column; gap:4px; }
+.meta-field.full { grid-column:1/-1; }
+.meta-field.half { grid-column:span 2; }
+.flabel { font-family:'DM Mono',monospace; font-size:10px; color:var(--text3); letter-spacing:0.08em; text-transform:uppercase; }
+.finput { background:var(--surface2); border:1px solid var(--border); border-radius:7px; padding:7px 11px; font-family:'DM Mono',monospace; font-size:12px; color:var(--text); outline:none; transition:border-color 0.2s; width:100%; }
+.finput:focus { border-color:var(--accent); }
+.fselect { background:var(--surface2); border:1px solid var(--border); border-radius:7px; padding:7px 28px 7px 11px; font-family:'DM Mono',monospace; font-size:12px; color:var(--text); outline:none; cursor:pointer; width:100%; appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath fill='%235C6480' d='M0 0l5 6 5-6z'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 10px center; background-color:var(--surface2); transition:border-color 0.2s; }
+.fselect:focus { border-color:var(--accent); }
+
+/* FIELD TABLE */
+.ftable-head { display:grid; grid-template-columns:28px 1.8fr 0.9fr 70px 90px 90px; gap:10px; padding:8px 14px; font-family:'DM Mono',monospace; font-size:10px; color:var(--text3); letter-spacing:0.08em; text-transform:uppercase; border-bottom:1px solid var(--border); align-items:center; }
+.frow { display:grid; grid-template-columns:28px 1.8fr 0.9fr 70px 90px 90px; gap:10px; padding:11px 14px; border-bottom:1px solid var(--border); align-items:center; transition:background 0.15s; }
+.frow:last-child { border-bottom:none; }
+.frow:hover { background:var(--surface2); }
+.drag { color:var(--text3); cursor:grab; font-size:14px; }
+.fname-input { background:transparent; border:none; border-bottom:1px dashed var(--border2); color:var(--text); font-family:'DM Sans',sans-serif; font-size:13px; outline:none; width:100%; padding:2px 0; transition:border-color 0.2s; }
+.fname-input:focus { border-bottom-color:var(--accent); }
+.ftype-sel { background:var(--surface3); border:1px solid var(--border); border-radius:5px; padding:4px 6px; font-family:'DM Mono',monospace; font-size:10px; color:var(--text2); cursor:pointer; outline:none; appearance:none; width:100%; }
+.ftype-sel:focus { border-color:var(--accent); }
+
+/* TOGGLE */
+.toggle { position:relative; width:34px; height:19px; flex-shrink:0; }
+.toggle input { opacity:0; width:0; height:0; }
+.tslider { position:absolute; inset:0; background:var(--surface3); border:1px solid var(--border2); border-radius:10px; cursor:pointer; transition:all 0.2s; }
+.tslider::before { content:''; position:absolute; width:13px; height:13px; left:2px; top:2px; background:var(--text3); border-radius:50%; transition:all 0.2s; }
+.toggle input:checked + .tslider { background:rgba(79,142,247,0.2); border-color:var(--accent); }
+.toggle input:checked + .tslider::before { transform:translateX(15px); background:var(--accent); }
+
+/* STATUS SELECT */
+.status-sel { border-radius:5px; padding:4px 7px; font-family:'DM Mono',monospace; font-size:10px; cursor:pointer; outline:none; appearance:none; width:100%; text-align:center; border:1px solid; }
+.status-sel.required { background:rgba(240,82,82,0.08); border-color:rgba(240,82,82,0.3); color:var(--red); }
+.status-sel.optional { background:rgba(61,214,140,0.06); border-color:rgba(61,214,140,0.2); color:var(--green); }
+.status-sel.hidden { background:rgba(92,100,128,0.1); border-color:var(--border2); color:var(--text3); }
+
+/* ROW ACTIONS */
+.row-actions { display:flex; gap:5px; justify-content:flex-end; align-items:center; }
+.icon-btn { width:26px; height:26px; border:1px solid var(--border); background:transparent; border-radius:6px; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--text3); transition:all 0.15s; flex-shrink:0; }
+.icon-btn:hover { background:var(--surface3); color:var(--text); border-color:var(--border2); }
+.icon-btn.del:hover { background:rgba(240,82,82,0.1); color:var(--red); border-color:rgba(240,82,82,0.3); }
+.icon-btn.info-active { background:rgba(155,114,245,0.15); color:var(--purple); border-color:rgba(155,114,245,0.4); }
+
+/* INFO TOOLTIP PANEL */
+.info-panel { display:none; background:rgba(155,114,245,0.06); border:1px solid rgba(155,114,245,0.25); border-radius:0 0 8px 8px; padding:12px 14px 12px 52px; animation:fadeIn 0.2s ease; }
+.info-panel.open { display:flex; gap:12px; align-items:flex-start; }
+.info-panel-icon { font-size:16px; flex-shrink:0; margin-top:1px; }
+.info-content { flex:1; }
+.info-hint { font-size:11px; color:var(--text3); margin-bottom:6px; font-style:italic; }
+.info-textarea { background:var(--surface2); border:1px solid rgba(155,114,245,0.3); border-radius:6px; padding:8px 10px; font-family:'DM Sans',sans-serif; font-size:12px; color:var(--text); outline:none; resize:none; height:62px; width:100%; transition:border-color 0.2s; }
+.info-textarea:focus { border-color:var(--purple); }
+.info-example-row { display:flex; gap:8px; margin-top:6px; align-items:center; }
+.info-example-label { font-family:'DM Mono',monospace; font-size:10px; color:var(--text3); white-space:nowrap; }
+.info-example-input { flex:1; background:var(--surface2); border:1px solid var(--border); border-radius:5px; padding:5px 9px; font-family:'DM Mono',monospace; font-size:11px; color:var(--teal); outline:none; }
+.info-example-input:focus { border-color:var(--teal); }
+
+@keyframes fadeIn { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:translateY(0)} }
+
+/* ADD FIELD BTN */
+.add-btn { width:100%; padding:10px; background:transparent; border:1px dashed var(--border2); border-radius:8px; color:var(--text3); font-family:'DM Sans',sans-serif; font-size:13px; cursor:pointer; transition:all 0.2s; display:flex; align-items:center; justify-content:center; gap:6px; margin-top:8px; }
+.add-btn:hover { border-color:var(--accent); color:var(--accent); background:rgba(79,142,247,0.04); }
+
+/* DROPDOWN EDITORS */
+.dd-editor { background:var(--surface2); border:1px solid var(--border); border-radius:10px; overflow:hidden; margin-bottom:12px; }
+.dd-head { padding:11px 14px; display:flex; align-items:center; justify-content:space-between; cursor:pointer; user-select:none; transition:background 0.15s; }
+.dd-head:hover { background:var(--surface3); }
+.dd-title { font-family:'DM Mono',monospace; font-size:12px; font-weight:500; display:flex; align-items:center; gap:8px; }
+.opt-count { background:var(--surface3); border:1px solid var(--border2); border-radius:12px; padding:1px 7px; font-size:10px; color:var(--text3); }
+.dd-body { padding:12px 14px; display:none; }
+.dd-body.open { display:block; }
+.opt-tags { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; min-height:30px; }
+.opt-tag { display:flex; align-items:center; gap:5px; background:var(--surface3); border:1px solid var(--border2); border-radius:6px; padding:4px 9px; font-family:'DM Mono',monospace; font-size:11px; color:var(--text); }
+.opt-tag:hover { border-color:rgba(240,82,82,0.4); }
+.opt-remove { color:var(--text3); cursor:pointer; font-size:14px; line-height:1; transition:color 0.15s; }
+.opt-remove:hover { color:var(--red); }
+.add-opt-row { display:flex; gap:8px; }
+.add-opt-input { flex:1; background:var(--surface); border:1px solid var(--border); border-radius:7px; padding:7px 11px; font-family:'DM Mono',monospace; font-size:12px; color:var(--text); outline:none; transition:border-color 0.2s; }
+.add-opt-input:focus { border-color:var(--accent); }
+.add-opt-btn { background:var(--accent); border:none; border-radius:7px; padding:7px 14px; font-family:'DM Sans',sans-serif; font-size:12px; color:white; cursor:pointer; }
+.add-opt-btn:hover { background:var(--accent2); }
+
+/* ID FORMAT */
+.id-preview-box { background:var(--surface3); border:1px solid var(--border); border-radius:8px; padding:12px 16px; font-family:'DM Mono',monospace; display:flex; align-items:center; gap:12px; margin-top:14px; }
+.id-preview-lbl { font-size:10px; color:var(--text3); text-transform:uppercase; letter-spacing:0.1em; }
+.id-preview-val { font-size:18px; font-weight:500; color:var(--teal); }
+.id-preview-next { font-size:11px; color:var(--text3); }
+
+/* LIVE PREVIEW */
+.pv-frame { background:var(--surface2); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+.pv-topbar { background:#2A4A2E; padding:10px 16px; display:flex; align-items:center; justify-content:space-between; }
+.pv-app-title { font-family:'DM Mono',monospace; font-size:12px; font-weight:600; color:white; }
+.pv-badge { background:rgba(255,255,255,0.15); border-radius:20px; padding:3px 8px; font-family:'DM Mono',monospace; font-size:9px; color:white; }
+.pv-geo { background:linear-gradient(135deg,#1E3A22,#2A4A2E); padding:10px 16px; font-family:'DM Mono',monospace; font-size:10px; color:#A8C5AC; border-bottom:1px solid rgba(107,143,113,0.3); }
+.pv-fields { padding:14px 16px; display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.pv-field { display:flex; flex-direction:column; gap:3px; }
+.pv-field.full { grid-column:1/-1; }
+.pv-lbl { font-family:'DM Mono',monospace; font-size:9px; color:#9BA3BC; text-transform:uppercase; letter-spacing:0.06em; display:flex; align-items:center; gap:4px; }
+.req-star { color:var(--red); }
+.pv-input-mock { background:var(--surface); border:1px solid var(--border); border-radius:5px; padding:6px 10px; font-family:'DM Mono',monospace; font-size:11px; color:var(--text3); height:29px; }
+
+/* TOAST */
+.toast { position:fixed; bottom:22px; right:22px; background:var(--surface); border:1px solid var(--green2); border-radius:10px; padding:12px 18px; font-size:13px; color:var(--text); display:flex; align-items:center; gap:10px; box-shadow:0 8px 32px rgba(0,0,0,0.4); transform:translateY(80px); opacity:0; transition:all 0.3s cubic-bezier(0.34,1.56,0.64,1); z-index:200; }
+.toast.show { transform:translateY(0); opacity:1; }
+
+/* INFO MODAL */
+.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:100; display:none; align-items:center; justify-content:center; backdrop-filter:blur(2px); }
+.modal-overlay.open { display:flex; }
+.modal { background:var(--surface); border:1px solid rgba(155,114,245,0.4); border-radius:14px; padding:24px; max-width:460px; width:90%; box-shadow:0 20px 60px rgba(0,0,0,0.5); animation:modalIn 0.25s cubic-bezier(0.34,1.56,0.64,1); }
+@keyframes modalIn { from{opacity:0;transform:scale(0.92)} to{opacity:1;transform:scale(1)} }
+.modal-title { font-family:'Syne',sans-serif; font-size:16px; font-weight:700; color:var(--purple); margin-bottom:4px; }
+.modal-field-name { font-family:'DM Mono',monospace; font-size:12px; color:var(--text2); margin-bottom:16px; }
+.modal-label { font-family:'DM Mono',monospace; font-size:10px; color:var(--text3); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:5px; }
+.modal-textarea { background:var(--surface2); border:1px solid rgba(155,114,245,0.3); border-radius:8px; padding:10px 12px; font-family:'DM Sans',sans-serif; font-size:13px; color:var(--text); outline:none; resize:none; height:90px; width:100%; margin-bottom:14px; transition:border-color 0.2s; line-height:1.5; }
+.modal-textarea:focus { border-color:var(--purple); }
+.modal-input { background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:8px 12px; font-family:'DM Mono',monospace; font-size:12px; color:var(--teal); outline:none; width:100%; margin-bottom:16px; transition:border-color 0.2s; }
+.modal-input:focus { border-color:var(--teal); }
+.modal-actions { display:flex; gap:8px; justify-content:flex-end; }
+.modal-hint { font-size:11px; color:var(--text3); background:var(--surface2); border-radius:6px; padding:8px 10px; margin-bottom:14px; line-height:1.5; }
+.modal-hint strong { color:var(--amber); }
+
+::-webkit-scrollbar { width:5px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--surface3); border-radius:3px; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-title">FieldConfig</div>
+    <div class="sidebar-logo-sub">Survey Admin</div>
+  </div>
+  <div class="sidebar-sec-label">Navigation</div>
+  <div class="sidebar-item active">⚙️ &nbsp;Project Config</div>
+  <div class="sidebar-item">📋 &nbsp;All Projects</div>
+  <div class="sidebar-item">👥 &nbsp;Team</div>
+  <div class="sidebar-sec-label">Projects</div>
+  <div class="proj-list">
+    <div class="proj-item active" onclick="switchProject('crm117',this)"><div class="proj-dot" style="background:#4F8EF7"></div>CRM-2025-117</div>
+    <div class="proj-item" onclick="switchProject('env004',this)"><div class="proj-dot" style="background:#3DD68C"></div>ENV-2025-004</div>
+    <div class="proj-item" onclick="switchProject('gis031',this)"><div class="proj-dot" style="background:#F5A623"></div>GIS-2025-031</div>
+  </div>
+  <div class="sidebar-bottom">
+    <div class="sidebar-user">
+      <div class="avatar">JM</div>
+      <div>
+        <div class="user-name">J. Mercer</div>
+        <div class="user-role">Project Manager</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <select class="proj-select" id="projSelect" onchange="switchProject(this.value,null)">
+        <option value="crm117">CRM-2025-117 · Ridgeline Survey</option>
+        <option value="env004">ENV-2025-004 · Riparian Study</option>
+        <option value="gis031">GIS-2025-031 · Urban Survey</option>
+      </select>
+      <div class="topbar-div"></div>
+      <div class="breadcrumb">Configuration <span>/ Field Schema</span></div>
+    </div>
+    <div class="topbar-right">
+      <div class="badge draft" id="statusBadge"><span class="bdot"></span><span id="statusText">Draft</span></div>
+      <button class="btn btn-ghost" onclick="showPanel('sec-preview')">👁 Preview</button>
+      <button class="btn btn-blue" onclick="publishConfig()">Publish Config</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="page-title" id="pageTitle">CRM-2025-117 — Ridgeline Survey</div>
+    <div class="page-sub" id="pageSub">Configure fields, dropdowns, ID format, and visibility for this project's data entry form.</div>
+
+    <div class="tabs" id="tabBar">
+      <div class="tab active" onclick="showPanel('sec-project',this)">📌 Project Info</div>
+      <div class="tab" onclick="showPanel('sec-artifact',this)">🪨 Artifact Fields</div>
+      <div class="tab" onclick="showPanel('sec-environ',this)">🌿 Environment Fields</div>
+      <div class="tab" onclick="showPanel('sec-dropdowns',this)">📋 Dropdowns</div>
+      <div class="tab" onclick="showPanel('sec-id',this)">🔖 ID Format</div>
+      <div class="tab" onclick="showPanel('sec-preview',this)">👁 Live Preview</div>
+    </div>
+
+    <!-- PROJECT INFO -->
+    <div class="panel active" id="sec-project">
+      <div class="card">
+        <div class="card-head"><div class="card-title"><div class="card-icon ic-blue">📌</div>Project Details</div></div>
+        <div class="card-body">
+          <div class="meta-grid">
+            <div class="meta-field"><div class="flabel">Project Code</div><input class="finput" id="meta-code" value="CRM-2025-117"></div>
+            <div class="meta-field"><div class="flabel">Project Name</div><input class="finput" id="meta-name" value="Ridgeline Survey Zone C"></div>
+            <div class="meta-field"><div class="flabel">Survey Type</div>
+              <select class="fselect" id="meta-type">
+                <option>Cultural Resource</option><option>Environmental</option><option>GIS / Engineering</option><option>Other</option>
+              </select>
+            </div>
+            <div class="meta-field"><div class="flabel">Lead Archaeologist</div><input class="finput" id="meta-lead" value="J. Mercer"></div>
+            <div class="meta-field"><div class="flabel">Start Date</div><input class="finput" type="date" value="2025-06-01"></div>
+            <div class="meta-field"><div class="flabel">End Date</div><input class="finput" type="date" value="2025-08-31"></div>
+            <div class="meta-field full"><div class="flabel">Description</div><input class="finput" value="Phase I pedestrian survey of ridgeline corridor, focusing on lithic scatter documentation."></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title"><div class="card-icon ic-amber">⚙️</div>Form Behaviour</div></div>
+        <div class="card-body">
+          <div class="meta-grid">
+            <div class="meta-field"><div class="flabel">GPS Auto-populate</div><select class="fselect"><option>Enabled</option><option>Disabled</option></select></div>
+            <div class="meta-field"><div class="flabel">Offline Mode</div><select class="fselect"><option>Enabled</option><option>Disabled</option></select></div>
+            <div class="meta-field"><div class="flabel">Photo Requirement</div><select class="fselect"><option>Mandatory</option><option selected>Optional</option><option>Disabled</option></select></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ARTIFACT FIELDS -->
+    <div class="panel" id="sec-artifact">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title"><div class="card-icon ic-amber">🪨</div>Artifact Tab — Field Configuration</div>
+          <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text3)">ℹ️ = training guidance for new hires</div>
+        </div>
+        <div class="ftable-head">
+          <div></div><div>Field Name</div><div>Input Type</div><div style="text-align:center">Visible</div><div>Status</div><div style="text-align:right">Actions</div>
+        </div>
+        <div id="artifact-rows"></div>
+        <div style="padding:10px 14px"><button class="add-btn" onclick="addField('artifact')">+ Add Field</button></div>
+      </div>
+    </div>
+
+    <!-- ENVIRON FIELDS -->
+    <div class="panel" id="sec-environ">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title"><div class="card-icon ic-green">🌿</div>Environment Tab — Field Configuration</div>
+          <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text3)">ℹ️ = training guidance for new hires</div>
+        </div>
+        <div class="ftable-head">
+          <div></div><div>Field Name</div><div>Input Type</div><div style="text-align:center">Visible</div><div>Status</div><div style="text-align:right">Actions</div>
+        </div>
+        <div id="environ-rows"></div>
+        <div style="padding:10px 14px"><button class="add-btn" onclick="addField('environ')">+ Add Field</button></div>
+      </div>
+    </div>
+
+    <!-- DROPDOWNS -->
+    <div class="panel" id="sec-dropdowns">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title"><div class="card-icon ic-purple">📋</div>Dropdown Menu Options</div>
+          <button class="btn btn-ghost" onclick="addDropdown()">+ New Dropdown</button>
+        </div>
+        <div class="card-body"><div id="dd-editors"></div></div>
+      </div>
+    </div>
+
+    <!-- ID FORMAT -->
+    <div class="panel" id="sec-id">
+      <div class="card">
+        <div class="card-head"><div class="card-title"><div class="card-icon ic-blue">🔖</div>Artifact ID Notation</div></div>
+        <div class="card-body">
+          <div class="meta-grid">
+            <div class="meta-field"><div class="flabel">Prefix</div><input class="finput" id="id-prefix" value="ART" oninput="updateIdPreview()"></div>
+            <div class="meta-field"><div class="flabel">Separator</div>
+              <select class="fselect" id="id-sep" onchange="updateIdPreview()">
+                <option value="-">Hyphen ( - )</option><option value=".">Period ( . )</option><option value="_">Underscore ( _ )</option><option value="">None</option>
+              </select>
+            </div>
+            <div class="meta-field"><div class="flabel">Number Padding</div>
+              <select class="fselect" id="id-pad" onchange="updateIdPreview()">
+                <option value="3">3 digits (001)</option><option value="4" selected>4 digits (0001)</option><option value="5">5 digits (00001)</option>
+              </select>
+            </div>
+            <div class="meta-field"><div class="flabel">Include Project Code</div>
+              <select class="fselect" id="id-proj" onchange="updateIdPreview()">
+                <option value="no" selected>No</option><option value="yes">Yes</option>
+              </select>
+            </div>
+            <div class="meta-field"><div class="flabel">Include Date</div>
+              <select class="fselect" id="id-date" onchange="updateIdPreview()">
+                <option value="no" selected>No</option><option value="yes">Yes (YYYYMMDD)</option>
+              </select>
+            </div>
+            <div class="meta-field"><div class="flabel">Start Sequence At</div><input class="finput" id="id-start" type="number" min="1" value="1" oninput="updateIdPreview()"></div>
+          </div>
+          <div class="id-preview-box">
+            <span class="id-preview-lbl">Example ID:</span>
+            <span class="id-preview-val" id="id-preview-val">ART-0001</span>
+            <span class="id-preview-next" id="id-preview-next">→ next: ART-0002</span>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title"><div class="card-icon ic-green">📍</div>Feature ID (FieldMaps)</div></div>
+        <div class="card-body">
+          <div class="meta-grid">
+            <div class="meta-field"><div class="flabel">Prefix</div><input class="finput" value="FM"></div>
+            <div class="meta-field"><div class="flabel">Separator</div><select class="fselect"><option>Hyphen ( - )</option><option>Period ( . )</option></select></div>
+            <div class="meta-field"><div class="flabel">Number Padding</div><select class="fselect"><option>3 digits (001)</option><option selected>4 digits (0001)</option></select></div>
+          </div>
+          <div class="id-preview-box" style="margin-top:14px">
+            <span class="id-preview-lbl">Example:</span>
+            <span style="font-size:18px;font-weight:500;color:var(--teal);font-family:'DM Mono',monospace">FM-0004</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIVE PREVIEW -->
+    <div class="panel" id="sec-preview">
+      <div class="card">
+        <div class="card-head"><div class="card-title"><div class="card-icon ic-green">👁</div>Live Form Preview — Artifact Tab</div></div>
+        <div class="card-body" style="padding:0">
+          <div class="pv-frame">
+            <div class="pv-topbar">
+              <div class="pv-app-title" id="pv-proj-name">CRM Field Recorder</div>
+              <div class="pv-badge">Linked · FM-0004</div>
+            </div>
+            <div class="pv-geo">📍 36.7284° N · −119.2164° W · 312.4m · <span id="pv-proj-code">CRM-2025-117</span> &nbsp;🔒 Read-only</div>
+            <div class="pv-fields" id="pv-fields"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- INFO MODAL -->
+<div class="modal-overlay" id="infoModal">
+  <div class="modal">
+    <div class="modal-title">ℹ️ Field Guidance</div>
+    <div class="modal-field-name" id="modal-field-name">Field: Artifact Type</div>
+    <div class="modal-hint">This guidance appears to field recorders when they tap the ℹ️ icon on their form. Use it to explain <strong>what to enter</strong>, <strong>common mistakes</strong>, and <strong>acceptable values</strong>.</div>
+    <div class="modal-label">Description / Training Note</div>
+    <textarea class="modal-textarea" id="modal-desc" placeholder="e.g. Select the most specific category that applies. If unsure between two types, record both in the notes field and flag for review."></textarea>
+    <div class="modal-label">Example of a correct entry</div>
+    <input class="modal-input" id="modal-example" placeholder="e.g. Biface — large, well-flaked, bifacially worked chert piece">
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-blue" onclick="saveModal()">Save Guidance</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span>✅</span><span id="toast-msg">Saved.</span></div>
+
+<script>
+// ─── DATA ──────────────────────────────────────────────────────────────────
+const PROJECTS = {
+  crm117: {
+    name: 'CRM-2025-117 — Ridgeline Survey',
+    sub: 'Cultural resource survey, lithic scatter documentation.',
+    code: 'CRM-2025-117',
+    artifact: [
+      { name:'Artifact ID',   type:'text',     visible:true,  req:'required', info:'Enter the unique artifact identifier using the project ID format (e.g. ART-0001). Never reuse an ID.', example:'ART-0001' },
+      { name:'Count',         type:'number',   visible:true,  req:'required', info:'Total number of individual pieces observed at this location. Count each discrete object separately.', example:'7' },
+      { name:'Density',       type:'dropdown', visible:true,  req:'required', info:'Subjective assessment of how densely artifacts occur in this area. Low = isolated find. High = multiple per square metre.', example:'Medium' },
+      { name:'Material',      type:'dropdown', visible:true,  req:'required', info:'Primary raw material the artifact is made from. Choose the most specific option. If mixed, select the dominant material.', example:'Chert / Flint' },
+      { name:'Artifact Type', type:'dropdown', visible:true,  req:'required', info:'Functional or technological classification. If unclear, choose the closest category and add notes.', example:'Biface' },
+      { name:'Condition',     type:'dropdown', visible:true,  req:'optional', info:'Physical preservation state of the artifact(s). Consider edge integrity, weathering, and breakage.', example:'Good' },
+      { name:'Period',        type:'dropdown', visible:true,  req:'optional', info:'Estimated cultural or temporal period. Leave as "Unknown" if not determinable in the field.', example:'Prehistoric' },
+      { name:'Description',   type:'textarea', visible:true,  req:'optional', info:'Free-text for anything not captured by the above fields. Note unusual characteristics, associations, or uncertainties.', example:'Large biface with bifacial retouch on all edges. Slight cortex on dorsal face suggests early reduction stage.' },
+    ],
+    environ: [
+      { name:'Vegetation',   type:'dropdown', visible:true,  req:'required', info:'Dominant vegetation cover within 5m of the find. Affects site visibility and preservation.', example:'Moderate' },
+      { name:'Ground Cover', type:'dropdown', visible:true,  req:'required', info:'What covers the ground surface directly at the find location.', example:'Exposed soil' },
+      { name:'Slope',        type:'dropdown', visible:true,  req:'optional', info:'Gradient of the terrain at the find location. Affects depositional and erosional processes.', example:'Gentle (<10°)' },
+      { name:'Aspect',       type:'dropdown', visible:true,  req:'optional', info:'Direction the slope faces. Record as compass bearing of downslope direction.', example:'E' },
+      { name:'Soil Type',    type:'dropdown', visible:false, req:'optional', info:'Dominant soil texture observed at or near the surface. Dig slightly if necessary.', example:'Loam' },
+      { name:'Visibility',   type:'dropdown', visible:true,  req:'optional', info:'How well the ground surface can be inspected for artifacts. Affected by vegetation, light, and ground cover.', example:'Good' },
+      { name:'Notes',        type:'textarea', visible:true,  req:'optional', info:'Record environmental anomalies, disturbances (vehicle tracks, animal burrows, erosion), or anything that may affect artifact context.', example:'Evidence of rodent burrowing within 1m of find. Ground disturbed — context uncertain.' },
+    ],
+    dropdowns: {
+      'Material':      ['Chert / Flint','Obsidian','Ceramic','Bone','Shell','Quartz','Basalt','Other'],
+      'Artifact Type': ['Debitage','Biface','Projectile Point','Groundstone','Core','Scraper','Other'],
+      'Density':       ['Low','Medium','High','Very High'],
+      'Condition':     ['Excellent','Good','Fair','Poor','Fragmentary'],
+      'Period':        ['Prehistoric','Historic','Unknown'],
+      'Vegetation':    ['Sparse','Moderate','Dense','Cleared'],
+      'Ground Cover':  ['Exposed soil','Leaf litter','Grass','Rock','Mixed'],
+      'Slope':         ['Flat (<5°)','Gentle (<10°)','Moderate (10–30°)','Steep (>30°)'],
+      'Aspect':        ['N','NE','E','SE','S','SW','W','NW','Flat'],
+      'Soil Type':     ['Sandy','Loam','Clay','Rocky','Mixed'],
+      'Visibility':    ['Poor','Fair','Good','Excellent'],
+    }
+  },
+  env004: {
+    name: 'ENV-2025-004 — Riparian Study',
+    sub: 'Environmental survey, riparian habitat documentation.',
+    code: 'ENV-2025-004',
+    artifact: [
+      { name:'Sample ID',    type:'text',     visible:true,  req:'required', info:'Unique sample identifier for this specimen. Use format SAM-XXXX.', example:'SAM-0001' },
+      { name:'Species',      type:'text',     visible:true,  req:'required', info:'Scientific name preferred. Common name acceptable if unsure. Flag uncertain IDs with a "?" suffix.', example:'Salix exigua' },
+      { name:'Count',        type:'number',   visible:true,  req:'optional', info:'Number of individual plants or specimens recorded at this location.', example:'3' },
+      { name:'Health Status',type:'dropdown', visible:true,  req:'required', info:'Overall health of the specimen based on visible signs: leaf condition, bark, growth form.', example:'Healthy' },
+      { name:'Notes',        type:'textarea', visible:true,  req:'optional', info:'Record any unusual characteristics, signs of disease, invasive species nearby, or relevant observations.', example:'Signs of browsing damage on lower branches. Possible ungulate activity.' },
+    ],
+    environ: [
+      { name:'Water Presence',type:'dropdown',visible:true,  req:'required', info:'Describe current water conditions at the site. Seasonal means water present only part of year.', example:'Perennial' },
+      { name:'Bank Condition',type:'dropdown',visible:true,  req:'required', info:'Stability and erosion state of the stream or waterway bank adjacent to the find.', example:'Stable' },
+      { name:'Canopy Cover',  type:'dropdown',visible:true,  req:'optional', info:'Estimated percentage of sky obscured by overhead canopy. Use a densiometer if available.', example:'40–70%' },
+      { name:'Notes',         type:'textarea',visible:true,  req:'optional', info:'Any environmental context not captured above — disturbance, adjacent land use, invasives, etc.', example:'Adjacent agricultural land. Evidence of cattle access to bank.' },
+    ],
+    dropdowns: {
+      'Health Status':  ['Healthy','Stressed','Declining','Dead'],
+      'Water Presence': ['Perennial','Seasonal','Absent'],
+      'Bank Condition': ['Stable','Eroding','Severely Eroded'],
+      'Canopy Cover':   ['<10%','10–40%','40–70%','>70%'],
+    }
+  },
+  gis031: {
+    name: 'GIS-2025-031 — Urban Survey',
+    sub: 'Urban infrastructure and feature documentation.',
+    code: 'GIS-2025-031',
+    artifact: [
+      { name:'Feature ID',   type:'text',     visible:true,  req:'required', info:'Unique identifier for this structural or built feature. Format: FEAT-XXXX.', example:'FEAT-0001' },
+      { name:'Feature Type', type:'dropdown', visible:true,  req:'required', info:'Category of built feature. Choose the most specific applicable option.', example:'Wall' },
+      { name:'Material',     type:'dropdown', visible:true,  req:'required', info:'Primary construction material. If multiple materials, record the dominant one and note others in description.', example:'Brick' },
+      { name:'Condition',    type:'dropdown', visible:true,  req:'required', info:'Preservation state. Intact = largely complete. Fragmentary = less than 25% survives.', example:'Intact' },
+      { name:'Dimensions',   type:'text',     visible:true,  req:'optional', info:'Record as L x W x H in metres where measurable. Estimate if direct measurement not possible.', example:'4.2m x 0.45m x 1.1m' },
+      { name:'Notes',        type:'textarea', visible:true,  req:'optional', info:'Describe construction technique, associated features, date evidence, or anything that aids interpretation.', example:'Red brick, English bond. Mortar appears lime-based. Possible 19th century origin.' },
+    ],
+    environ: [
+      { name:'Land Use',type:'dropdown',visible:true,  req:'required', info:'Current land use category at the site. Influences context and preservation.', example:'Residential' },
+      { name:'Access',  type:'dropdown',visible:true,  req:'optional', info:'Describe access conditions for this location. Affects future visits and investigation.', example:'Open' },
+      { name:'Notes',   type:'textarea',visible:true,  req:'optional', info:'Any environmental or contextual notes — adjacent features, utilities, disturbance, ownership.', example:'Located on boundary of two properties. Potential ownership dispute — check before further investigation.' },
+    ],
+    dropdowns: {
+      'Feature Type': ['Wall','Foundation','Pavement','Drain','Other'],
+      'Material':     ['Brick','Concrete','Stone','Metal','Wood','Other'],
+      'Condition':    ['Intact','Partial','Fragmentary','Destroyed'],
+      'Land Use':     ['Residential','Commercial','Industrial','Parkland','Unknown'],
+      'Access':       ['Open','Restricted','Private'],
+    }
+  }
+};
+
+let currentProjId = 'crm117';
+let cfg = deepClone(PROJECTS[currentProjId]);
+let modalTab = null;
+let modalIdx = null;
+
+function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+// ─── PANEL / TAB SWITCHING ─────────────────────────────────────────────────
+function showPanel(id, clickedTab) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (clickedTab) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    clickedTab.classList.add('active');
+  }
+  if (id === 'sec-preview') renderPreview();
+}
+
+// ─── PROJECT SWITCHING ─────────────────────────────────────────────────────
+function switchProject(projId, sidebarEl) {
+  currentProjId = projId;
+  cfg = deepClone(PROJECTS[projId]);
+
+  // sync dropdown
+  document.getElementById('projSelect').value = projId;
+
+  // sync sidebar highlights
+  document.querySelectorAll('.proj-item').forEach(el => el.classList.remove('active'));
+  if (sidebarEl) sidebarEl.classList.add('active');
+  else {
+    document.querySelectorAll('.proj-item').forEach(el => {
+      if (el.textContent.includes(projId === 'crm117' ? 'CRM-2025-117' : projId === 'env004' ? 'ENV-2025-004' : 'GIS-2025-031')) {
+        el.classList.add('active');
+      }
+    });
+  }
+
+  // update page text
+  document.getElementById('pageTitle').textContent = cfg.name;
+  document.getElementById('pageSub').textContent = cfg.sub + ' Configure fields, dropdowns, ID format, and visibility.';
+  document.getElementById('statusBadge').className = 'badge draft';
+  document.getElementById('statusText').textContent = 'Draft';
+
+  // reset to first tab
+  showPanel('sec-project');
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', i===0));
+
+  renderAll();
+  showToast('Switched to ' + cfg.name.split('—')[0].trim());
+}
+
+// ─── RENDER FIELD ROWS ────────────────────────────────────────────────────
+function renderFields(tab) {
+  const container = document.getElementById(tab + '-rows');
+  container.innerHTML = '';
+  cfg[tab].forEach((f, i) => {
+    // wrapper for row + info panel
+    const wrap = document.createElement('div');
+
+    // row
+    const row = document.createElement('div');
+    row.className = 'frow';
+    row.innerHTML = `
+      <span class="drag">⋮⋮</span>
+      <input class="fname-input" value="${escHtml(f.name)}" title="Click to rename" onchange="cfg['${tab}'][${i}].name=this.value;renderPreview()">
+      <select class="ftype-sel" onchange="cfg['${tab}'][${i}].type=this.value">
+        ${['text','number','dropdown','textarea','date'].map(t=>`<option value="${t}"${f.type===t?' selected':''}>${t}</option>`).join('')}
+      </select>
+      <div style="display:flex;justify-content:center">
+        <label class="toggle">
+          <input type="checkbox" ${f.visible?'checked':''} onchange="cfg['${tab}'][${i}].visible=this.checked;renderPreview()">
+          <span class="tslider"></span>
+        </label>
+      </div>
+      <select class="status-sel ${f.req}" onchange="cfg['${tab}'][${i}].req=this.value;this.className='status-sel '+this.value;renderPreview()">
+        <option value="required"${f.req==='required'?' selected':''}>Required</option>
+        <option value="optional"${f.req==='optional'?' selected':''}>Optional</option>
+        <option value="hidden"${f.req==='hidden'?' selected':''}>Hidden</option>
+      </select>
+      <div class="row-actions">
+        <button class="icon-btn" title="Duplicate field" onclick="dupField('${tab}',${i})">⧉</button>
+        <button class="icon-btn ${f.info?'info-active':''}" title="Edit training guidance (ℹ️)" id="info-btn-${tab}-${i}" onclick="openModal('${tab}',${i})">ℹ️</button>
+        <button class="icon-btn del" title="Delete field" onclick="delField('${tab}',${i})">✕</button>
+      </div>`;
+
+    // info panel (shows below row when guidance exists)
+    const infoDiv = document.createElement('div');
+    infoDiv.className = 'info-panel' + (false ? ' open' : '');
+    infoDiv.id = `infopanel-${tab}-${i}`;
+
+    wrap.appendChild(row);
+    wrap.appendChild(infoDiv);
+    container.appendChild(wrap);
+  });
+}
+
+// ─── FIELD ACTIONS ─────────────────────────────────────────────────────────
+function addField(tab) {
+  cfg[tab].push({ name:'New Field', type:'text', visible:true, req:'optional', info:'', example:'' });
+  renderFields(tab);
+  showToast('New field added. Click the field name to rename it.');
+}
+
+function dupField(tab, i) {
+  const copy = { ...cfg[tab][i], name: cfg[tab][i].name + ' (copy)' };
+  cfg[tab].splice(i+1, 0, copy);
+  renderFields(tab);
+}
+
+function delField(tab, i) {
+  if (!confirm(`Delete field "${cfg[tab][i].name}"?`)) return;
+  cfg[tab].splice(i, 1);
+  renderFields(tab);
+  renderPreview();
+  showToast('Field deleted.');
+}
+
+// ─── INFO MODAL ────────────────────────────────────────────────────────────
+function openModal(tab, idx) {
+  modalTab = tab;
+  modalIdx = idx;
+  const f = cfg[tab][idx];
+  document.getElementById('modal-field-name').textContent = 'Field: ' + f.name;
+  document.getElementById('modal-desc').value = f.info || '';
+  document.getElementById('modal-example').value = f.example || '';
+  document.getElementById('infoModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('infoModal').classList.remove('open');
+  modalTab = null; modalIdx = null;
+}
+
+function saveModal() {
+  if (modalTab === null) return;
+  cfg[modalTab][modalIdx].info = document.getElementById('modal-desc').value;
+  cfg[modalTab][modalIdx].example = document.getElementById('modal-example').value;
+  closeModal();
+  renderFields(modalTab);
+  showToast('Training guidance saved for this field.');
+}
+
+// close modal on overlay click
+document.getElementById('infoModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// ─── DROPDOWN EDITORS ──────────────────────────────────────────────────────
+function renderDropdowns() {
+  const container = document.getElementById('dd-editors');
+  container.innerHTML = '';
+  Object.keys(cfg.dropdowns).forEach(name => {
+    const opts = cfg.dropdowns[name];
+    const safeId = 'dd_' + name.replace(/\W/g,'_');
+    const div = document.createElement('div');
+    div.className = 'dd-editor';
+    div.innerHTML = `
+      <div class="dd-head" onclick="toggleDD('${safeId}',this)">
+        <div class="dd-title">📋 ${escHtml(name)} <span class="opt-count">${opts.length} options</span></div>
+        <span style="color:var(--text3);font-size:12px" id="arr-${safeId}">▸</span>
+      </div>
+      <div class="dd-body" id="${safeId}">
+        <div class="opt-tags" id="tags-${safeId}">
+          ${opts.map(o=>`<div class="opt-tag">${escHtml(o)}<span class="opt-remove" onclick="removeOpt('${escHtml(name)}','${escHtml(o)}')">×</span></div>`).join('')}
+        </div>
+        <div class="add-opt-row">
+          <input class="add-opt-input" id="newoption-${safeId}" placeholder="Type new option…" onkeydown="if(event.key==='Enter')addOpt('${escHtml(name)}','${safeId}')">
+          <button class="add-opt-btn" onclick="addOpt('${escHtml(name)}','${safeId}')">Add</button>
+        </div>
+      </div>`;
+    container.appendChild(div);
+  });
+}
+
+function toggleDD(safeId, header) {
+  const body = document.getElementById(safeId);
+  const arr  = document.getElementById('arr-' + safeId);
+  body.classList.toggle('open');
+  arr.textContent = body.classList.contains('open') ? '▾' : '▸';
+}
+
+function addOpt(name, safeId) {
+  const input = document.getElementById('newoption-' + safeId);
+  const val = input.value.trim();
+  if (!val) return;
+  if (!cfg.dropdowns[name]) cfg.dropdowns[name] = [];
+  cfg.dropdowns[name].push(val);
+  input.value = '';
+  renderDropdowns();
+  // re-open the one we just edited
+  const body = document.getElementById(safeId);
+  const arr  = document.getElementById('arr-' + safeId);
+  if (body) { body.classList.add('open'); arr.textContent = '▾'; }
+  showToast(`"${val}" added to ${name}.`);
+}
+
+function removeOpt(name, opt) {
+  cfg.dropdowns[name] = cfg.dropdowns[name].filter(o => o !== opt);
+  renderDropdowns();
+}
+
+function addDropdown() {
+  const name = prompt('Enter a name for the new dropdown (should match a field name):');
+  if (!name || !name.trim()) return;
+  cfg.dropdowns[name.trim()] = ['Option A','Option B'];
+  renderDropdowns();
+  showToast('New dropdown created: ' + name.trim());
+}
+
+// ─── ID PREVIEW ────────────────────────────────────────────────────────────
+function updateIdPreview() {
+  const prefix = (document.getElementById('id-prefix').value || 'ART').toUpperCase();
+  const sep    = document.getElementById('id-sep').value;
+  const pad    = parseInt(document.getElementById('id-pad').value) || 4;
+  const proj   = document.getElementById('id-proj').value === 'yes';
+  const date   = document.getElementById('id-date').value === 'yes';
+  const start  = parseInt(document.getElementById('id-start').value) || 1;
+  const num1   = String(start).padStart(pad,'0');
+  const num2   = String(start+1).padStart(pad,'0');
+  let parts    = [];
+  if (proj) parts.push(cfg.code || 'PROJ');
+  if (date) parts.push('20250614');
+  parts.push(prefix);
+  const base = parts.join(sep);
+  document.getElementById('id-preview-val').textContent = base + sep + num1;
+  document.getElementById('id-preview-next').textContent = '→ next: ' + base + sep + num2;
+}
+
+// ─── LIVE PREVIEW ──────────────────────────────────────────────────────────
+function renderPreview() {
+  document.getElementById('pv-proj-code').textContent = cfg.code || '';
+  document.getElementById('pv-proj-name').textContent = (cfg.code || 'Field Recorder') + ' Field Recorder';
+  const container = document.getElementById('pv-fields');
+  container.innerHTML = '';
+  cfg.artifact.filter(f => f.visible && f.req !== 'hidden').forEach(f => {
+    const div = document.createElement('div');
+    div.className = 'pv-field' + (f.type==='textarea' ? ' full' : '');
+    const hasInfo = f.info && f.info.trim();
+    div.innerHTML = `
+      <div class="pv-lbl">
+        ${escHtml(f.name)}
+        ${f.req==='required'?'<span class="req-star">*</span>':''}
+        ${hasInfo?'<span title="'+escHtml(f.info)+'" style="cursor:help;color:var(--purple);font-size:11px">ℹ️</span>':''}
+      </div>
+      <div class="pv-input-mock">${f.type==='dropdown'?'▾ Select…':f.type==='textarea'?'…':''}</div>`;
+    container.appendChild(div);
+  });
+}
+
+// ─── PUBLISH ───────────────────────────────────────────────────────────────
+function publishConfig() {
+  document.getElementById('statusBadge').className = 'badge live';
+  document.getElementById('statusText').textContent = 'Live';
+  showToast('Configuration published! Form is now live for field teams.');
+}
+
+// ─── TOAST ─────────────────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ─── UTILS ─────────────────────────────────────────────────────────────────
+function escHtml(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function renderAll() {
+  renderFields('artifact');
+  renderFields('environ');
+  renderDropdowns();
+  renderPreview();
+  updateIdPreview();
+}
+
+// ─── INIT ──────────────────────────────────────────────────────────────────
+renderAll();
+</script>
+</body>
+</html>
